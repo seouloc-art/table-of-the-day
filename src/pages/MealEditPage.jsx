@@ -7,6 +7,7 @@ import Loading from '../components/Loading';
 import ErrorState from '../components/ErrorState';
 import EmptyState from '../components/EmptyState';
 import ImageUploadField from '../components/ImageUploadField';
+import { useToast } from '../context/ToastContext';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -34,6 +35,7 @@ const errorTextStyle = {
   color: '#c0392b',
   fontWeight: '600',
 };
+const { showToast } = useToast();
 
 export default function MealEditPage() {
   const { id } = useParams();
@@ -171,18 +173,20 @@ export default function MealEditPage() {
         .eq('id', id);
 
       if (updateError) {
-        console.error('수정 오류:', updateError.message);
-        throw new Error('수정에 실패했어요. 잠시 후 다시 시도해 주세요.');
-      }
-
-      navigate(`/tables/${id}`);
-    } catch (err) {
-      setSubmitError(
-        err.message || '수정에 실패했어요. 잠시 후 다시 시도해 주세요.'
-      );
-    } finally {
-      setSubmitting(false);
+      console.error('수정 오류:', updateError.message);
+      throw new Error('수정에 실패했어요. 잠시 후 다시 시도해 주세요.');
     }
+
+    showToast('식탁 기록이 수정되었어요!'); // ← 178번 줄 바로 위에 추가
+    navigate(`/tables/${id}`);
+  } catch (err) {
+    setSubmitError(
+      err.message || '수정에 실패했어요. 잠시 후 다시 시도해 주세요.'
+    );
+    showToast(err.message || '수정에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error'); // ← 182번 줄 바로 아래에 추가
+  } finally {
+    setSubmitting(false);
+  }
   };
 
   const choiceButtonStyle = (isSelected) => ({

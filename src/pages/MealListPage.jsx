@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useMeals } from '../hooks/useMeals';
 import Loading from '../components/Loading';
 import ErrorState from '../components/ErrorState';
@@ -16,10 +15,10 @@ export default function MealListPage() {
   const { meals, loading, error, refetch } = useMeals();
   const [filter, setFilter] = useState('all');
 
-  const filteredMeals =
-    filter === 'all'
-      ? meals
-      : meals.filter((meal) => meal.region_type === filter);
+  const filteredMeals = useMemo(() => {
+    if (filter === 'all') return meals;
+    return meals.filter((meal) => meal.region_type === filter);
+  }, [meals, filter]);
 
   return (
     <div>

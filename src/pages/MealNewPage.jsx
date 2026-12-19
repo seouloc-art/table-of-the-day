@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { supabase } from '../lib/supabase';
 import { uploadPhoto } from '../lib/uploadPhoto';
 import ImageUploadField from '../components/ImageUploadField';
+import { useToast } from '../context/ToastContext';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -32,6 +33,7 @@ const errorTextStyle = {
 };
 
 export default function MealNewPage() {
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -149,18 +151,20 @@ export default function MealNewPage() {
       ]);
 
       if (error) {
-        console.error('저장 오류:', error.message);
-        throw new Error('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
-      }
-
-      navigate('/tables');
-    } catch (err) {
-      setSubmitError(
-        err.message || '저장에 실패했어요. 잠시 후 다시 시도해 주세요.'
-      );
-    } finally {
-      setSubmitting(false);
+      console.error('저장 오류:', error.message);
+      throw new Error('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
     }
+
+    showToast('새 식탁이 기록되었어요!'); // ← 158번 줄 바로 위에 추가
+    navigate('/tables');
+  } catch (err) {
+    setSubmitError(
+      err.message || '저장에 실패했어요. 잠시 후 다시 시도해 주세요.'
+    );
+    showToast(err.message || '저장에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error'); // ← 162번 줄 바로 아래에 추가
+  } finally {
+    setSubmitting(false);
+  }
   };
 
   const choiceButtonStyle = (isSelected) => ({

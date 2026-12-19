@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router';
 import Badge from './Badge';
 
@@ -7,7 +8,7 @@ const VERDICT_META = {
   pass: { label: '패스', bg: '#fdecea', color: '#a33232' },
 };
 
-export default function MealCard({ meal }) {
+function MealCard({ meal }) {
   const verdict = VERDICT_META[meal.verdict] || VERDICT_META.again;
   const isDomestic = meal.region_type === 'domestic';
 
@@ -81,3 +82,4 @@ export default function MealCard({ meal }) {
     </Link>
   );
 }
+export default memo(MealCard);

@@ -6,7 +6,7 @@ import Loading from '../components/Loading';
 import ErrorState from '../components/ErrorState';
 import EmptyState from '../components/EmptyState';
 import MapSection from '../components/MapSection';
-
+import { useToast } from '../context/ToastContext';
 const VERDICT_META = {
   again: { label: '또 갈 곳', bg: '#e8f5e9', color: '#2e6b38' },
   soso: { label: '무난함', bg: '#f5efe6', color: '#6b5e54' },
@@ -14,6 +14,8 @@ const VERDICT_META = {
 };
 
 export default function MealDetailPage() {
+  const { showToast } = useToast();
+
   const { id } = useParams();
   const navigate = useNavigate();
   const { meal, loading, error, refetch } = useMealDetail(id);
@@ -36,13 +38,15 @@ export default function MealDetailPage() {
     setDeleting(false);
 
     if (removeError) {
-      console.error('삭제 오류:', removeError.message);
-      setDeleteError('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
-      return;
-    }
+    console.error('삭제 오류:', removeError.message);
+    setDeleteError('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    showToast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.', 'error'); // ← 40번 줄 아래에 추가
+    return;
+  }
 
-    navigate('/tables');
-  };
+  showToast('식탁 기록이 삭제되었어요.'); // ← 44번 줄 위에 추가
+  navigate('/tables');
+};
 
   if (loading) {
     return <Loading message="식탁 정보를 불러오는 중..." />;
