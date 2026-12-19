@@ -20,6 +20,25 @@
 
 1. 저장소 클론 및 폴더 이동
    ```bash
-   git clone https://github.com/seouloc-art/table-of-the-day.git
+   git clone [https://github.com/seouloc-art/table-of-the-day.git](https://github.com/seouloc-art/table-of-the-day.git)
    cd table-of-the-day
-2. Live URL : https://table-of-the-day.vercel.app
+   ```
+
+2. 패키지 설치
+   ```bash
+   npm install
+   ```
+
+3. 환경변수 설정 (`.env.local`)
+   ```env
+   VITE_SUPABASE_URL=Supabase_Project_URL
+   VITE_SUPABASE_PUBLISHABLE_KEY=Supabase_Publishable_Key
+   ```
+
+4. 개발 서버 실행
+   ```bash
+   npm run dev
+   ```
+
+## 배포 주소
+- Live URL: https://table-of-the-day.vercel.app/
