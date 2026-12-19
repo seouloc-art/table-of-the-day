@@ -20,5 +20,5 @@
 
 1. 저장소 클론 및 폴더 이동
    ```bash
-   git clone <여기에_GitHub_저장소_URL>
+   git clone https://github.com/seouloc-art/table-of-the-day.git
    cd table-of-the-day
