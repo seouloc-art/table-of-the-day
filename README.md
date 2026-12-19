@@ -41,4 +41,4 @@
    ```
 
 ## 배포 주소
-- Live URL: https://table-of-the-day.vercel.app/
+- Live URL: [https://table-of-the-day.vercel.app/](https://table-of-the-day.vercel.app/)
