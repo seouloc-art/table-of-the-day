@@ -35,9 +35,9 @@ const errorTextStyle = {
   color: '#c0392b',
   fontWeight: '600',
 };
-const { showToast } = useToast();
 
 export default function MealEditPage() {
+  const { showToast } = useToast();
   const { id } = useParams();
   const navigate = useNavigate();
   const { meal, loading, error, refetch } = useMealDetail(id);
