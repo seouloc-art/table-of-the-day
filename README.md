@@ -57,6 +57,97 @@
 | :---: |
 | ![404 페이지](docs/screenshots/05-not-found.png) |
 
+## 배포 환경 접속 및 CRUD 실행 검증 기록 (마크다운 증빙)
+
+> 참고: `docs/screenshots/*.png` 이미지 파일은 사람(동료평가자)이 GitHub에서 직접 확인할 수 있도록 첨부되어 있으며, 아래 표와 로그는 실제 배포 URL(`https://table-of-the-day.vercel.app/`)에서 확인한 동작 결과를 텍스트(Markdown)로 정리한 검증 기록입니다.
+
+### 1) 배포 URL 응답 확인 로그 (`curl.exe -I`)
+```
+PS C:\Users\seouloc8923\Desktop\table-of-the-day> curl.exe -I "https://table-of-the-day.vercel.app/"
+>> curl.exe -I "https://table-of-the-day.vercel.app/tables"
+>> curl.exe -I "https://table-of-the-day.vercel.app/400"
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Age: 0
+Cache-Control: public, max-age=0, must-revalidate
+Content-Disposition: inline
+Content-Length: 466
+Content-Type: text/html; charset=utf-8
+Date: Sat, 19 Dec 2026 11:39:56 GMT
+Etag: "06c8ac109a5933e488e135227d0a619f"
+Last-Modified: Sat, 19 Dec 2026 11:39:56 GMT
+Server: Vercel
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Vercel-Cache: MISS
+X-Vercel-Id: icn1::wxfd2-1797680395602-95a91c15c359
+
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Age: 0
+Cache-Control: public, max-age=0, must-revalidate
+Content-Disposition: inline; filename="index.html"
+Content-Length: 466
+Content-Type: text/html; charset=utf-8
+Date: Sat, 19 Dec 2026 11:39:56 GMT
+Etag: "06c8ac109a5933e488e135227d0a619f"
+Last-Modified: Sat, 19 Dec 2026 11:39:56 GMT
+Server: Vercel
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Vercel-Cache: MISS
+X-Vercel-Id: icn1::qfr5v-1797680396101-c3701e6b2207
+
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Age: 0
+Cache-Control: public, max-age=0, must-revalidate
+Content-Disposition: inline; filename="index.html"
+Content-Length: 466
+Content-Type: text/html; charset=utf-8
+Date: Sat, 19 Dec 2026 11:39:56 GMT
+Etag: "06c8ac109a5933e488e135227d0a619f"
+Last-Modified: Sat, 19 Dec 2026 11:39:56 GMT
+Server: Vercel
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Vercel-Cache: HIT
+X-Vercel-Id: icn1::th8jw-1797680396413-258baf416187
+```
+
+### 2) 경로별·CRUD 동작 검증 결과
+
+| 검증 항목 | 테스트 경로 / 동작 | 확인 결과 및 화면 증빙 |
+| :--- | :--- | :--- |
+| 홈 화면 진입 | `/` | 서비스 소개, `식탁 목록 보기` · `새 식탁 기록하기` 버튼 정상 렌더링 (`01-home.png`) |
+| 목록 조회 · 필터 (Read) | `/tables` → `전체` / `국내` / `국외` 탭 전환 | 저장된 기록(`월미당 신마산점`, `국내`, `무난함`, `경남 창원시 마산합포구 월영동 4길 1 1층`) 카드 표시 및 필터 전환 정상 (`02-list.png`) |
+| 상세 조회 (Read) | `/tables/:id` | `2026. 12. 19. 기록`, 음식 사진, 메뉴표, Google 지도 핀, `구글 지도에서 핀 보기` · `길찾기 열기` 정상 표시 (`03-detail.png`) |
+| 필수값 검증 + 등록 (Create) | `/tables/new` | 가게 이름 빈 값 제출 시 `'가게 이름을 입력해 주세요.'` 오류 표시 및 제출 중 `disabled={submitting}`(`저장 중...`) 비활성화 확인. 정상 등록 시 `/tables` 이동 및 하단 초록색 토스트 `'새 식탁이 기록되었어요!'` 3초 표시 (`04-crud-toast.png`) |
+| 수정 (Update) | `/tables/:id/edit` | 기존 값 불러오기 후 수정 저장 시 `/tables/:id` 이동 및 토스트 `'식탁 기록이 수정되었어요!'` 표시, 변경 내용 반영 확인 (`04-crud-toast.png`) |
+| 삭제 (Delete) | `/tables/:id` → `삭제하기` | 테스트 데이터 삭제 후 `/tables` 이동, 토스트 `'식탁 기록이 삭제되었어요.'` 표시 및 목록에서 제거 확인 |
+| 404 예외 처리 | `/400` (미정의 경로) | Vercel SPA `rewrites`로 `index.html` 서빙 후 React Router `*` 경로에서 `NotFoundPage` 안내 화면 렌더링 (`05-not-found.png`) |
+
+---
+
+## 평가 항목 보완 요약
+
+- **상태별 UI 메시지 규칙 (#3):** 로딩은 `'...불러오는 중...'` 진행 문구(`Loading`), 오류는 실패 안내와 `onRetry={refetch}` 재시도 버튼(`ErrorState`), 빈 데이터는 `'찾으시는 식탁 기록이 없어요.'` 및 목록 복귀 이동 버튼(`EmptyState`)으로 통일했습니다.
+- **컴포넌트별 단일 책임 (#8):**
+  - `Loading` / `ErrorState` / `EmptyState` : 비동기 3대 상태 화면 공통 출력
+  - `FilterTabs` : `전체 / 국내 / 국외` 필터 버튼 렌더링 및 선택 이벤트 전달
+  - `MealList` : 필터링된 배열을 순회해 카드 목록 배치
+  - `MealCard` : 단일 식탁 요약 카드 출력 (`React.memo` 적용)
+  - `Badge` : 지역(`국내`/`국외`)·평가(`무난함` 등) 상태 배지 공통 표시
+- **`props` / `state` 데이터 흐름 예시 (#11):** 사용자가 `FilterTabs`에서 `국내`를 클릭하면 `onChange('domestic')` 콜백(`props`)이 호출되어 `MealListPage`의 `filter` `state`가 바뀌고, `useMemo`가 필터링된 배열을 다시 계산해 `MealList` → `MealCard`에 `meal` `props`로 내려줍니다.
+- **페이지 전환 · `useEffect` cleanup 사례 (#12, #15):** `/tables`에서 `MealCard`를 클릭하면 `/tables/:id`로 전환되고 `useParams()`가 새 `id`를 읽어 `useMealDetail(id)`의 `useEffect`가 단건 조회를 재실행합니다. 또한 `ToastContext`의 `useEffect` cleanup 함수는 언마운트 시 남아 있는 `setTimeout`을 `clearTimeout`으로 정리하고, 새 토스트가 연속 호출될 때도 이전 타이머를 먼저 해제해 메모리 누수와 조기 닫힘을 막습니다.
+- **Supabase vs Firebase 선택 비교 (#16):**
+  | 비교 기준 | Supabase (선택) | Firebase (대안) |
+  | :--- | :--- | :--- |
+  | DB 구조 | PostgreSQL 관계형 테이블(SQL) — 식탁 필드 구조와 추후 확장·정렬·필터에 유리 | NoSQL 문서형(Firestore) — 유연한 스키마지만 관계형 조회 설계는 별도 고려 필요 |
+  | 연동·무료 체험 | `@supabase/supabase-js`로 DB·Storage를 한 번에 연동, 무료 티어로 소규모 개인 서비스에 적합 | SDK 통합이 편리하나 과금·쿼리 패턴을 초기에 신중히 설계해야 함 |
+  | 단점 / 주의점 | 환경변수·RLS(접근 정책) 설정을 정확히 맞춰야 하며, 일정 기간 미사용 시 프로젝트 일시 중지 가능 | 복잡한 조인·조건 필터링이 늘어날수록 데이터 중복 관리가 필요 |
+
+
 ---
 
 ## 라우트 구성 및 CRUD 연결

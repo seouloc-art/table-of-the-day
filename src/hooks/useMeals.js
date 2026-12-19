@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-
+// 전체 식탁 목록 조회 및 loading / error / refetch 상태 관리를 담당하는 커스텀 훅
 export function useMeals() {
   const [meals, setMeals] = useState([]);
   const [loading, setLoading] = useState(true);
