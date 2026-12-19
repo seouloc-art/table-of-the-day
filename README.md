@@ -22,3 +22,4 @@
    ```bash
    git clone https://github.com/seouloc-art/table-of-the-day.git
    cd table-of-the-day
+2. Live URL : https://table-of-the-day.vercel.app
